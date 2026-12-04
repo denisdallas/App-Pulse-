@@ -192,6 +192,10 @@ input::placeholder, textarea::placeholder { color: #89948d; opacity: 1; }
   .fn-stat:last-child { grid-column: span 2; }
   .fn-overview-grid { grid-template-columns: 1fr; }
   .fn-app-grid, .fn-theme-grid { grid-template-columns: 1fr; }
+  .fn-auth-layout { grid-template-columns: 1fr; gap: 20px; max-width: 430px; }
+  .fn-auth-intro { padding: 0; }
+  .fn-auth-intro h1 { margin-top: 17px; font-size: 32px; }
+  .fn-auth-points { display: none; }
   .fn-topbar-inner { min-height: 62px; }
 }
 @media (max-width: 560px) {
