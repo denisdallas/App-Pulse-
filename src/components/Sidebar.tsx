@@ -77,7 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-white">AppPulse</span>
+              <span className="font-bold text-sm tracking-tight text-white">Flip Notes</span>
               <span className="text-[11px] text-slate-400 font-medium">Market Intelligence</span>
             </div>
           </div>
