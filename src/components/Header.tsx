@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onRefresh, onExport,
 
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span>AppPulse</span>
+            <span>Flip Notes</span>
             <span aria-hidden="true">/</span>
             <span className="text-slate-200 font-medium capitalize">{currentTab}</span>
           </div>
