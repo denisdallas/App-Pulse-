@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Application, Review, ComplaintTheme, Opportunity, PredictedWeakness } from '../types.ts';
-import { ArrowRight, BarChart3, Database, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, BarChart3, Database, Search, ShieldCheck, Star } from 'lucide-react';
 
 interface DemoPayload {
   mode: 'demo';
@@ -36,7 +36,7 @@ export const DemoScreen: React.FC<DemoScreenProps> = ({ onCreateAccount, onSignI
         return response.json();
       })
       .then(payload => { if (active) setData(payload); })
-      .catch(err => { if (active) setError(err.message || 'Unable to load demo data.'); });
+      .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load demo data.'); });
     return () => { active = false; };
   }, []);
 
@@ -53,61 +53,126 @@ export const DemoScreen: React.FC<DemoScreenProps> = ({ onCreateAccount, onSignI
   ];
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold">F</div>
-            <div><div className="font-semibold tracking-tight">Flip Notes</div><div className="text-xs text-slate-500">Public product demo</div></div>
+    <main className="fn-demo">
+      <header className="fn-topbar">
+        <div className="fn-frame fn-topbar-inner">
+          <div className="fn-brand">
+            <div className="fn-brand-mark" aria-hidden="true">F</div>
+            <div><div className="fn-brand-name">Flip Notes</div><div className="fn-brand-caption">Marketplace research</div></div>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={onSignIn} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-900">Sign in</button>
-            <button onClick={onCreateAccount} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Create workspace <ArrowRight className="ml-1 inline h-4 w-4" /></button>
+          <div className="fn-actions">
+            <button type="button" onClick={onSignIn} className="fn-button fn-button-secondary">Sign in</button>
+            <button type="button" onClick={onCreateAccount} className="fn-button fn-button-primary">Create workspace <ArrowRight aria-hidden="true" size={15} /></button>
           </div>
         </div>
       </header>
 
-      <section className="border-b border-slate-800 bg-gradient-to-b from-indigo-950/40 to-transparent">
-        <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-700/50 bg-indigo-950/60 px-3 py-1 text-xs font-medium text-indigo-200"><ShieldCheck className="h-3.5 w-3.5" /> Read-only public demo</div>
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">Turn app complaints into <span className="text-indigo-400">product opportunities.</span></h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">Explore how Flip Notes organizes application data, surfaces negative feedback patterns, and translates recurring problems into product hypotheses. No account is required to explore this sample.</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-amber-200"><Database className="h-4 w-4" /> Illustrative sample records only — not live marketplace collection or verified current metrics.</div>
+      <section className="fn-hero">
+        <div className="fn-frame fn-hero-inner">
+          <div className="fn-kicker"><span className="fn-kicker-dot" aria-hidden="true" /> PRODUCT RESEARCH WORKSPACE <span aria-hidden="true">·</span> PUBLIC PREVIEW</div>
+          <div className="fn-hero-grid">
+            <div>
+              <h1>Find the product ideas hidden in <span>customer feedback.</span></h1>
+              <p className="fn-hero-copy">Explore a sample workspace for comparing apps, organizing marketplace reviews, and turning repeated customer pain points into researchable product opportunities.</p>
+            </div>
+            <aside className="fn-note-card" aria-label="About this preview">
+              <div className="fn-note-title"><ShieldCheck aria-hidden="true" size={16} /> A read-only product preview</div>
+              <ul className="fn-note-list">
+                <li>Browse the sample app catalogue and review records.</li>
+                <li>See how complaint themes connect to product opportunities.</li>
+                <li>Create an account to work with your own private research.</li>
+              </ul>
+              <div className="fn-data-note"><Database aria-hidden="true" size={14} /> Preview records are illustrative sample data, not live marketplace collection or verified current metrics.</div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-        {error && <div role="alert" className="rounded-xl border border-amber-800 bg-amber-950/40 p-4 text-sm text-amber-200">{error}</div>}
-        {!data && !error && <div className="py-16 text-center text-sm text-slate-400">Loading public sample…</div>}
+      <div className="fn-frame fn-content">
+        {error && <div role="alert" className="fn-state fn-state-error">{error}</div>}
+        {!data && !error && <div className="fn-state" role="status" aria-live="polite">Loading the public preview…</div>}
         {data && <>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <section className="fn-stat-grid" aria-label="Sample workspace totals">
             {[
-              ['Sample applications', data.stats.totalApps],
-              ['Sample reviews', data.stats.totalReviews],
+              ['Applications', data.stats.totalApps],
+              ['Reviews', data.stats.totalReviews],
               ['Negative reviews', data.stats.negativeReviews],
               ['Complaint themes', data.stats.totalThemes],
               ['Opportunities', data.stats.totalOpportunities],
-            ].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="text-xs text-slate-400">{label}</div><div className="mt-2 text-2xl font-bold tabular-nums">{number(Number(value))}</div></div>)}
+            ].map(([label, value]) => (
+              <div key={String(label)} className="fn-stat">
+                <div className="fn-stat-label">{label} <span aria-hidden="true">· sample</span></div>
+                <div className="fn-stat-value">{number(Number(value))}</div>
+              </div>
+            ))}
+          </section>
+
+          <div className="fn-tabs" role="tablist" aria-label="Public preview sections">
+            {tabs.map(item => <button key={item.id} type="button" role="tab" id={`tab-${item.id}`} aria-controls="demo-panel" aria-selected={tab === item.id} tabIndex={tab === item.id ? 0 : -1} onClick={() => setTab(item.id)} className="fn-tab">{item.label}</button>)}
           </div>
 
-          <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-800 pb-2">
-            {tabs.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`shrink-0 rounded-lg px-3 py-2 text-sm transition ${tab === item.id ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-white'}`}>{item.label}</button>)}
-          </nav>
+          <section id="demo-panel" className="fn-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
+            {tab === 'overview' && <>
+              <div className="fn-overview-grid">
+                <section className="fn-card">
+                  <h2 className="fn-card-heading"><BarChart3 aria-hidden="true" size={16} /> How the workspace is organized</h2>
+                  <div className="fn-insight-list">
+                    <div className="fn-insight-row"><strong>Application discovery</strong><p>Keep app listings, categories, publishers, and research notes together.</p></div>
+                    <div className="fn-insight-row"><strong>Review exploration</strong><p>Filter customer feedback and inspect the issues that recur across products.</p></div>
+                    <div className="fn-insight-row"><strong>Opportunity research</strong><p>Connect complaint themes to product concepts your team can evaluate.</p></div>
+                  </div>
+                </section>
+                <section className="fn-card">
+                  <h2 className="fn-card-heading">A sample theme</h2>
+                  {data.themes[0] ? <><div className="fn-record-meta">{data.themes[0].category} <span aria-hidden="true">·</span> {data.themes[0].severity} severity</div><h3 style={{ margin: '12px 0 0', color: '#303d34', fontSize: 16 }}>{data.themes[0].title}</h3><p className="fn-record-meta" style={{ fontSize: 12, lineHeight: 1.7 }}>{data.themes[0].summary}</p></> : <p className="fn-section-copy">Sample themes will appear here when available.</p>}
+                </section>
+              </div>
+              <div className="fn-cta">
+                <div><h2>Move from sample data to your own research</h2><p>Create a private workspace for saved applications, reviews, and team notes.</p></div>
+                <button type="button" onClick={onCreateAccount} className="fn-button fn-button-primary">Create workspace <ArrowRight aria-hidden="true" size={15} /></button>
+              </div>
+            </>}
 
-          {tab === 'overview' && <div className="grid gap-5 lg:grid-cols-2">
-            <section className="rounded-xl border border-slate-800 bg-slate-900 p-5"><div className="mb-4 flex items-center gap-2 font-semibold"><BarChart3 className="h-4 w-4 text-indigo-400" /> What the demo shows</div><div className="space-y-4 text-sm text-slate-300"><p><b className="text-white">Discovery:</b> a sample catalogue of applications across multiple categories and marketplaces.</p><p><b className="text-white">Review intelligence:</b> sample negative feedback organized by rating, application, and complaint type.</p><p><b className="text-white">Complaint analysis:</b> recurring themes with severity, frequency, and evidence examples.</p><p><b className="text-white">Opportunity research:</b> product hypotheses derived from the sample complaint patterns.</p></div></section>
-            <section className="rounded-xl border border-indigo-800/60 bg-indigo-950/30 p-5"><h2 className="font-semibold">Want to test the working application?</h2><p className="mt-2 text-sm leading-6 text-slate-300">Create an account to get a private workspace. Your research, saved records, and settings remain separate from other users.</p><button onClick={onCreateAccount} className="mt-5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold hover:bg-indigo-500">Create your private workspace <ArrowRight className="ml-1 inline h-4 w-4" /></button></section>
-          </div>}
+            {tab === 'applications' && <section>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                <div><h2 className="fn-section-title">Application catalogue</h2><p className="fn-section-copy">A sample of products and marketplace listings.</p></div>
+                <label className="fn-search-wrap"><Search aria-hidden="true" /><span className="sr-only">Search sample applications</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search applications" className="fn-search" /></label>
+              </div>
+              <div className="fn-app-grid">{filteredApps.map(app => <article key={app.id} className="fn-record">
+                <div className="fn-record-top"><div><h3>{app.name}</h3><div className="fn-record-meta">{app.publisher} <span aria-hidden="true">·</span> {app.category}</div></div><div className="fn-rating"><Star aria-hidden="true" fill="currentColor" />{app.rating.toFixed(1)}</div></div>
+                <p>{app.description}</p>
+                <div className="fn-record-foot"><span>{app.marketplace}</span><span>{number(app.reviewCount)} catalogue reviews</span><span>Sample metadata</span></div>
+              </article>)}</div>
+              {filteredApps.length === 0 && <div className="fn-state" style={{ marginTop: 12 }}>No sample applications match that search.</div>}
+            </section>}
 
-          {tab === 'applications' && <section><div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><h2 className="text-lg font-semibold">Sample application catalogue</h2><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search sample applications…" className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm outline-none focus:border-indigo-500 sm:max-w-xs" /></div><div className="grid gap-3 md:grid-cols-2">{filteredApps.map(app => <article key={app.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">{app.name}</h3><p className="mt-1 text-xs text-slate-400">{app.publisher} · {app.category} · {app.marketplace}</p></div><div className="flex items-center gap-1 text-sm text-amber-300"><Star className="h-3.5 w-3.5 fill-current" />{app.rating.toFixed(1)}</div></div><p className="mt-3 text-sm leading-5 text-slate-400">{app.description}</p><div className="mt-3 text-xs text-slate-500">Sample metadata · {number(app.reviewCount)} catalogue review count</div></article>)}</div></section>}
+            {tab === 'reviews' && <section>
+              <h2 className="fn-section-title">Sample customer reviews</h2><p className="fn-section-copy" style={{ marginBottom: 14 }}>Illustrative records from the public preview.</p>
+              <div className="fn-review-list">{data.reviews.map(review => <article key={review.id} className="fn-record">
+                <div className="fn-record-top"><div><h3>{review.appName}</h3><div className="fn-record-meta">{review.classification?.category || 'Unclassified'} <span aria-hidden="true">·</span> {review.reviewDate.slice(0, 10)}</div></div><span className="fn-pill">{review.starRating}/5 stars</span></div>
+                <blockquote className="fn-quote">“{review.text}”</blockquote>
+              </article>)}</div>
+            </section>}
 
-          {tab === 'reviews' && <section><h2 className="mb-4 text-lg font-semibold">Sample negative reviews</h2><div className="space-y-3">{data.reviews.map(review => <article key={review.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{review.appName}</b><span className="text-xs text-amber-300">{review.starRating}/5 stars · sample record</span></div><p className="mt-3 text-sm leading-6 text-slate-300">“{review.text}”</p><div className="mt-2 text-xs text-slate-500">{review.classification?.category || 'Unclassified'} · {review.reviewDate.slice(0, 10)}</div></article>)}</div></section>}
+            {tab === 'insights' && <section>
+              <h2 className="fn-section-title">Complaint themes</h2><p className="fn-section-copy" style={{ marginBottom: 14 }}>Patterns grouped from the illustrative review set.</p>
+              <div className="fn-theme-grid">{data.themes.map(theme => <article key={theme.id} className="fn-record">
+                <div className="fn-record-top"><span className="fn-pill">{theme.category}</span><span className="fn-pill">{theme.severity} severity</span></div>
+                <h3 style={{ marginTop: 12 }}>{theme.title}</h3><p>{theme.summary}</p>
+                <div className="fn-record-foot"><span>{theme.reviewCount} sample reviews</span><span>{Math.round(theme.confidenceScore * 100)}% illustrative confidence</span></div>
+              </article>)}</div>
+            </section>}
 
-          {tab === 'insights' && <section><h2 className="mb-4 text-lg font-semibold">Sample complaint themes</h2><div className="grid gap-3 md:grid-cols-2">{data.themes.map(theme => <article key={theme.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-indigo-300">{theme.category}</span><span className="rounded-full bg-slate-800 px-2 py-1 text-xs text-slate-300">{theme.severity}</span></div><h3 className="mt-3 font-semibold">{theme.title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{theme.summary}</p><div className="mt-3 text-xs text-slate-500">{theme.reviewCount} sample reviews · {Math.round(theme.confidenceScore * 100)}% illustrative confidence score</div></article>)}</div></section>}
-
-          {tab === 'opportunities' && <section><h2 className="mb-4 text-lg font-semibold">Sample product opportunities</h2><div className="space-y-3">{data.opportunities.map(opp => <article key={opp.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-indigo-300">Priority score: {opp.priorityScore}/100 · illustrative</span><span className="text-xs text-slate-500">{opp.severity} severity</span></div><h3 className="mt-2 font-semibold">{opp.title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{opp.problemStatement}</p><div className="mt-3 rounded-lg bg-slate-950 p-3 text-sm text-slate-300"><b className="text-white">Concept:</b> {opp.proposedConcept}</div></article>)}</div></section>}
-
-          <footer className="mt-10 flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">Move from sample to your own research</h2><p className="mt-1 text-sm text-slate-400">Create a private workspace to use the authenticated application.</p></div><button onClick={onCreateAccount} className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold hover:bg-indigo-500">Get started <ArrowRight className="ml-1 inline h-4 w-4" /></button></footer>
+            {tab === 'opportunities' && <section>
+              <h2 className="fn-section-title">Product opportunities</h2><p className="fn-section-copy" style={{ marginBottom: 14 }}>Concepts linked to the sample complaint patterns.</p>
+              <div className="fn-opportunity-list">{data.opportunities.map(opp => <article key={opp.id} className="fn-record">
+                <div className="fn-record-top"><span className="fn-pill">Illustrative priority {opp.priorityScore}/100</span><span className="fn-record-meta">{opp.severity} severity</span></div>
+                <h3 style={{ marginTop: 12 }}>{opp.title}</h3><p>{opp.problemStatement}</p>
+                <div className="fn-insight-row"><strong>Concept</strong><p>{opp.proposedConcept}</p></div>
+              </article>)}</div>
+            </section>}
+          </section>
+          <footer className="fn-footer">This public preview uses illustrative records. Marketplace connections, collection status, and current metrics are not represented by this sample data.</footer>
         </>}
       </div>
     </main>

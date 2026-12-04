@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Check, ShieldCheck } from 'lucide-react';
 
 interface AuthScreenProps {
   onAuthenticated: () => void;
@@ -27,51 +28,67 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onViewD
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Authentication failed.');
       onAuthenticated();
-    } catch (err: any) {
-      setError(err.message || 'Unable to sign in.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
       setBusy(false);
     }
   };
 
+  const chooseMode = (nextMode: 'login' | 'register') => {
+    setMode(nextMode);
+    setError('');
+  };
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-10">
-      <section className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl">F</div>
-          <h1 className="text-2xl font-semibold tracking-tight">Flip Notes</h1>
-          <p className="mt-2 text-sm text-slate-400">Sign in to access your research workspace.</p>
-        </div>
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/20">
-          <div className="mb-6 grid grid-cols-2 rounded-lg bg-slate-950 p-1 text-sm">
-            <button type="button" onClick={() => { setMode('login'); setError(''); }} className={`rounded-md py-2 transition ${mode === 'login' ? 'bg-slate-800 text-white' : 'text-slate-400'}`}>Sign in</button>
-            <button type="button" onClick={() => { setMode('register'); setError(''); }} className={`rounded-md py-2 transition ${mode === 'register' ? 'bg-slate-800 text-white' : 'text-slate-400'}`}>Create account</button>
+    <main className="fn-auth">
+      <div className="fn-auth-layout">
+        <section className="fn-auth-intro">
+          <div className="fn-brand">
+            <div className="fn-brand-mark" aria-hidden="true">F</div>
+            <div><div className="fn-brand-name">Flip Notes</div><div className="fn-brand-caption">Marketplace research</div></div>
           </div>
-          <form onSubmit={submit} className="space-y-4">
+          <h1>Make better product decisions from customer feedback.</h1>
+          <p>Bring application research, review patterns, and product opportunities into one workspace your team can return to.</p>
+          <div className="fn-auth-points">
+            <span><Check aria-hidden="true" /> Keep research organized by product and project.</span>
+            <span><Check aria-hidden="true" /> Review and compare feedback in one place.</span>
+            <span><ShieldCheck aria-hidden="true" /> Your workspace is protected by your account session.</span>
+          </div>
+        </section>
+
+        <section className="fn-auth-card" aria-labelledby="auth-title">
+          <h2 id="auth-title">{mode === 'login' ? 'Welcome back' : 'Create your workspace'}</h2>
+          <p className="fn-auth-card-copy">{mode === 'login' ? 'Sign in to continue your research.' : 'Set up an account to start organizing your research.'}</p>
+          <div className="fn-auth-tabs" role="tablist" aria-label="Account access">
+            <button type="button" role="tab" aria-selected={mode === 'login'} onClick={() => chooseMode('login')} className="fn-auth-tab">Sign in</button>
+            <button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => chooseMode('register')} className="fn-auth-tab">Create account</button>
+          </div>
+          <form onSubmit={submit} className="fn-form" aria-label={mode === 'login' ? 'Sign in form' : 'Create account form'}>
             {mode === 'register' && (
-              <label className="block text-sm text-slate-300">
+              <label className="fn-field">
                 Full name
-                <input required minLength={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500" autoComplete="name" />
+                <input required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
               </label>
             )}
-            <label className="block text-sm text-slate-300">
+            <label className="fn-field">
               Email address
-              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500" autoComplete="email" />
+              <input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
             </label>
-            <label className="block text-sm text-slate-300">
+            <label className="fn-field">
               Password
-              <input required type="password" minLength={mode === 'register' ? 12 : 1} maxLength={256} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white outline-none focus:border-indigo-500" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
-              {mode === 'register' && <span className="mt-1 block text-xs text-slate-500">Use at least 12 characters.</span>}
+              <input required type="password" minLength={mode === 'register' ? 12 : 1} maxLength={256} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} aria-describedby={mode === 'register' ? 'password-help' : undefined} />
+              {mode === 'register' && <span id="password-help" className="fn-help">Use at least 12 characters.</span>}
             </label>
-            {error && <p role="alert" className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">{error}</p>}
-            <button type="submit" disabled={busy} className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
-              {busy ? 'Please wait…' : mode === 'login' ? 'Sign in to workspace' : 'Create secure workspace'}
+            {error && <p role="alert" className="fn-auth-error">{error}</p>}
+            <button type="submit" disabled={busy} aria-busy={busy} className="fn-button fn-button-primary" style={{ width: '100%', minHeight: 43, marginTop: 2 }}>
+              {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>
           </form>
-        </div>
-        <button type="button" onClick={onViewDemo} className="mt-5 w-full text-center text-sm text-indigo-300 hover:text-indigo-200">← Back to public demo</button>
-        <p className="mt-5 text-center text-xs text-slate-500">Your session is protected by an HttpOnly, same-site cookie.</p>
-      </section>
+          <button type="button" onClick={onViewDemo} className="fn-auth-back">Back to public preview</button>
+          <p className="fn-auth-foot">Your session is protected by an HttpOnly, same-site cookie.</p>
+        </section>
+      </div>
     </main>
   );
 };

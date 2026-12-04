@@ -1,19 +1,18 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Compass, 
-  MessageSquareWarning, 
-  BrainCircuit, 
-  Scale, 
-  Lightbulb, 
-  Send, 
-  FolderGit2, 
+import {
+  LayoutDashboard,
+  Compass,
+  MessageSquareWarning,
+  BrainCircuit,
+  Scale,
+  Lightbulb,
+  Send,
+  FolderGit2,
   Settings,
-  Sparkles,
-  X
+  X,
 } from 'lucide-react';
 
-export type ViewTab = 
+export type ViewTab =
   | 'dashboard'
   | 'discovery'
   | 'reviews'
@@ -36,9 +35,9 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  currentTab, 
-  onSelectTab, 
+export const Sidebar: React.FC<SidebarProps> = ({
+  currentTab,
+  onSelectTab,
   stats,
   isOpenOnMobile,
   onCloseMobile,
@@ -57,87 +56,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpenOnMobile && (
-        <div 
-          onClick={onCloseMobile}
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 md:hidden"
-        />
+        <button type="button" aria-label="Close navigation menu" onClick={onCloseMobile} className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden" />
       )}
 
-      <aside className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 transition-transform duration-200 ease-in-out
-        md:static md:translate-x-0
-        ${isOpenOnMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-      `}>
-        {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800">
+      <aside aria-label="Primary navigation" className={`fn-sidebar fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${isOpenOnMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+        <div className="fn-side-brand flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-600/30">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <div className="fn-side-brand-mark" aria-hidden="true">F</div>
             <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-white">Flip Notes</span>
-              <span className="text-[11px] text-slate-400 font-medium">Market Intelligence</span>
+              <span className="text-sm font-bold tracking-tight text-slate-900">Flip Notes</span>
+              <span className="fn-side-caption text-[11px] font-medium">Marketplace research</span>
             </div>
           </div>
-
-          {/* Close Button on Mobile */}
-          <button
-            onClick={onCloseMobile}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white md:hidden"
-          >
-            <X className="w-5 h-5" />
+          <button type="button" aria-label="Close navigation menu" onClick={onCloseMobile} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-800 md:hidden">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          <div className="px-3 py-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-            Intelligence Workspace
-          </div>
-          {navItems.map((item) => {
+        <nav aria-label="Workspace sections" className="flex-1 space-y-1 overflow-y-auto p-3">
+          <div className="fn-nav-label px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">Workspace</div>
+          {navItems.map(item => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => {
-                  onSelectTab(item.id);
-                  onCloseMobile?.();
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-                }`}
+                type="button"
+                onClick={() => { onSelectTab(item.id); onCloseMobile?.(); }}
+                aria-current={isActive ? 'page' : undefined}
+                className={`fn-nav-link flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-all ${isActive ? 'is-active font-semibold' : ''}`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                    {item.badge}
-                  </span>
-                )}
+                <span className="flex items-center gap-2.5"><Icon className="h-4 w-4" /><span>{item.label}</span></span>
+                {item.badge !== undefined && item.badge > 0 && <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-500">{item.badge}</span>}
               </button>
             );
           })}
         </nav>
 
-        {/* Footer Info */}
-        <div className="p-4 border-t border-slate-800 text-[11px] text-slate-400 space-y-1">
-          <div className="flex items-center justify-between">
-            <span>Engine Status</span>
-            <span className="text-emerald-400 font-medium flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Operational
-            </span>
-          </div>
-          <div className="text-[10px] text-slate-400">
-            Steam · Google Play · MS Store
-          </div>
+        <div className="fn-sidebar-foot border-t p-4 text-[11px] leading-relaxed">
+          Configure marketplace connections and data collection in Settings.
         </div>
       </aside>
     </>

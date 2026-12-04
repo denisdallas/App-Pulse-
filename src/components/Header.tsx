@@ -1,6 +1,6 @@
 import React from 'react';
 import { ViewTab } from './Sidebar.tsx';
-import { Download, Sparkles, RefreshCw } from 'lucide-react';
+import { Download, Menu, RefreshCw, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   currentTab: ViewTab;
@@ -13,92 +13,56 @@ interface HeaderProps {
 }
 
 const tabTitles: Record<ViewTab, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Executive Overview', subtitle: 'Cross-platform app telemetry, review velocity, and complaint vectors' },
-  discovery: { title: 'Application Discovery', subtitle: 'Search digital marketplaces, inspect metadata, and schedule review ingestion' },
-  reviews: { title: 'Negative Review Intelligence', subtitle: '1-Star and 2-Star complaints, feature gaps, and failure patterns' },
-  analytics: { title: 'AI Complaint Clustering', subtitle: 'Automated complaint taxonomy, root cause summaries, and evidence quotes' },
-  compare: { title: 'Competitor Comparison', subtitle: 'Side-by-side weakness benchmarking and market vulnerability analysis' },
-  opportunities: { title: 'Product Opportunity Finder', subtitle: 'Prioritized product opportunities backed by real user churn evidence' },
-  outreach: { title: 'B2B Outreach Studio', subtitle: 'Verified business contacts, ethical personalized pitches, and suppression lists' },
-  projects: { title: 'Research Collections', subtitle: 'Curated research workspaces, competitor dossiers, and analyst notes' },
-  settings: { title: 'System & Connector Settings', subtitle: 'Marketplace connectors, rate-limits, Gemini model status, and audit logs' },
+  dashboard: { title: 'Workspace overview', subtitle: 'A summary of the research saved in this workspace' },
+  discovery: { title: 'Application discovery', subtitle: 'Browse and organize application research' },
+  reviews: { title: 'Review explorer', subtitle: 'Search and categorize customer feedback' },
+  analytics: { title: 'Complaint analytics', subtitle: 'Review recurring themes and analysis results' },
+  compare: { title: 'Competitor comparison', subtitle: 'Compare the applications in your research set' },
+  opportunities: { title: 'Product opportunities', subtitle: 'Track concepts connected to customer feedback' },
+  outreach: { title: 'Outreach studio', subtitle: 'Manage contacts, drafts, and campaigns' },
+  projects: { title: 'Research projects', subtitle: 'Group related products, feedback, and notes' },
+  settings: { title: 'Settings and connectors', subtitle: 'Manage account preferences and available data connections' },
 };
 
 export const Header: React.FC<HeaderProps> = ({ currentTab, onRefresh, onExport, onLogout, onRunAI, isAnalyzing, onToggleMobileMenu }) => {
   const current = tabTitles[currentTab];
 
   return (
-    <header className="h-16 px-4 md:px-6 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md flex items-center justify-between gap-4 shrink-0 z-10 sticky top-0">
-      {/* Zone 1: Contextual Title & Breadcrumb + Mobile Menu Toggle */}
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="fn-header sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 backdrop-blur-md md:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         {onToggleMobileMenu && (
-          <button
-            onClick={onToggleMobileMenu}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white md:hidden hover:bg-slate-800"
-            title="Toggle Menu"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+          <button type="button" onClick={onToggleMobileMenu} aria-label="Open navigation menu" className="fn-header-action rounded-lg p-1.5 md:hidden">
+            <Menu className="h-5 w-5" />
           </button>
         )}
-
-        <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span>Flip Notes</span>
-            <span aria-hidden="true">/</span>
-            <span className="text-slate-200 font-medium capitalize">{currentTab}</span>
+        <div className="flex min-w-0 flex-col">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <span>Flip Notes</span><span aria-hidden="true">/</span><span className="capitalize">{currentTab}</span>
           </div>
-          <h1 className="text-sm font-semibold text-white tracking-tight truncate">
-            {current.title}
-          </h1>
+          <h1 className="truncate text-sm font-semibold tracking-tight text-slate-900">{current.title}</h1>
         </div>
       </div>
 
-      {/* Zone 2: Subtitle descriptor */}
-      <div className="hidden lg:block text-xs text-slate-400 truncate max-w-md">
-        {current.subtitle}
-      </div>
+      <div className="hidden max-w-md truncate text-xs text-slate-500 xl:block">{current.subtitle}</div>
 
-      {/* Zone 3: Primary Actions */}
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={onRefresh}
-          className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
-          title="Refresh Data"
-        >
-          <RefreshCw className="w-4 h-4" />
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button type="button" onClick={onRefresh} aria-label="Refresh workspace data" title="Refresh data" className="fn-header-action rounded-lg p-2 transition-colors">
+          <RefreshCw className="h-4 w-4" />
         </button>
 
         {onRunAI && (
-          <button
-            onClick={onRunAI}
-            disabled={isAnalyzing}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-indigo-200 bg-indigo-950 border border-indigo-700/50 hover:bg-indigo-900 rounded-lg transition-all shadow-sm shadow-indigo-950 disabled:opacity-50"
-            title="Run AI Analysis"
-          >
-            <Sparkles className={`w-3.5 h-3.5 text-indigo-400 ${isAnalyzing ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">{isAnalyzing ? 'Analyzing...' : 'Run AI Analysis'}</span>
+          <button type="button" onClick={onRunAI} disabled={isAnalyzing} aria-busy={isAnalyzing} className="fn-header-primary flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all sm:px-3" title="Run AI analysis">
+            <Sparkles aria-hidden="true" className={`h-3.5 w-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">{isAnalyzing ? 'Analyzing…' : 'Run analysis'}</span>
           </button>
         )}
-
 
         {onLogout && (
-          <button
-            onClick={onLogout}
-            className="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors"
-            title="Sign out"
-          >
-            Sign out
-          </button>
+          <button type="button" onClick={onLogout} className="fn-header-outline rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors" title="Sign out">Sign out</button>
         )}
 
-        <button
-          onClick={() => onExport(currentTab === 'opportunities' ? 'opportunities' : currentTab === 'outreach' ? 'contacts' : 'reviews')}
-          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors"
-          title="Export CSV"
-        >
-          <Download className="w-3.5 h-3.5 text-slate-400" />
+        <button type="button" onClick={() => onExport(currentTab === 'opportunities' ? 'opportunities' : currentTab === 'outreach' ? 'contacts' : 'reviews')} className="fn-header-outline flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors" title="Export CSV">
+          <Download aria-hidden="true" className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Export CSV</span>
         </button>
       </div>
