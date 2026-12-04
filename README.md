@@ -1,8 +1,8 @@
-# AppPulse Intelligence
+# Flip Notes
 
-AppPulse Intelligence is a web app for organizing marketplace app data, exploring review themes, and assessing product opportunities.
+Flip Notes is a web app for organizing marketplace app data, exploring review themes, and assessing product opportunities.
 
-**Live app:** [app-pulse-six.vercel.app](https://app-pulse-six.vercel.app)  
+**Existing live app:** [app-pulse-six.vercel.app](https://app-pulse-six.vercel.app) (the deployed domain still uses the earlier AppPulse name)  
 **Public sample endpoint:** [`/api/demo`](https://app-pulse-six.vercel.app/api/demo)
 
 ## What it does
