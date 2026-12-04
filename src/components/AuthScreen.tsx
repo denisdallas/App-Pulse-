@@ -38,8 +38,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated, onViewD
     <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-10">
       <section className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl">A</div>
-          <h1 className="text-2xl font-semibold tracking-tight">AppPulse Intelligence</h1>
+          <div className="mx-auto mb-4 h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl">F</div>
+          <h1 className="text-2xl font-semibold tracking-tight">Flip Notes</h1>
           <p className="mt-2 text-sm text-slate-400">Sign in to access your research workspace.</p>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/20">
